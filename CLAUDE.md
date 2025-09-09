@@ -27,12 +27,14 @@ Installation scripts automatically:
 
 ```
 src/
-├── index.ts                # Main MCP server implementation with example tools
+├── index.ts                # Main MCP server implementation
+├── tools.ts                # Tool definitions and registration logic
 scripts/
 ├── update-config.js        # Multi-client configuration installer
 ├── build-and-publish.js    # Automated release and npm publishing
 dist/                       # Compiled JavaScript output (generated)
 .env.local                  # Environment variables (optional)
+.env.example.local          # Example environment configuration
 package.json                # NPM package configuration
 tsconfig.json               # TypeScript compiler configuration
 ```
@@ -40,6 +42,13 @@ tsconfig.json               # TypeScript compiler configuration
 ## Environment Variables
 
 Optional `.env.local` file for environment variables that get automatically included in MCP server configuration on installation.
+
+### Tool Configuration
+
+- **ENABLED_TOOLS**: Comma-separated list of tool names to enable (e.g., `hello-world,get-mcp-docs`)
+  - If not specified or empty, all tools are enabled by default
+  - Tools are defined in `src/tools.ts` for modular management
+  - Example: `ENABLED_TOOLS=hello-world` enables only the hello-world tool
 
 ## Development Workflow
 
