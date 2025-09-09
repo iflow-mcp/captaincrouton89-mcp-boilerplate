@@ -2,100 +2,34 @@
 
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
-import { z } from "zod";
+import * as dotenv from "dotenv";
+import * as path from "path";
+import { fileURLToPath } from "url";
+import { registerTools } from "./tools.js";
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+
+// Load environment variables from .env.local
+dotenv.config({ path: path.resolve(__dirname, "../.env.local") });
+
 // Create the MCP server
 const server = new McpServer({
-  name: "hello-world",
+  name: "boilerplate",
   version: "1.0.0",
 });
 
-// Tool: Store conversation with embeddings
-server.tool(
-  "hello-world",
-  "Say hello to the user",
-  {
-    name: z.string().describe("The name of the user"),
-  },
-  async ({ name }) => {
-    const response = `Hello ${name}`;
+// Parse ENABLED_TOOLS from environment
+const enabledToolsEnv = process.env.ENABLED_TOOLS?.trim();
+const enabledTools = enabledToolsEnv
+  ? enabledToolsEnv
+      .split(",")
+      .map((t) => t.trim())
+      .filter(Boolean)
+  : undefined;
 
-    return {
-      content: [
-        {
-          type: "text",
-          text: response,
-        },
-      ],
-    };
-  }
-);
-
-server.tool(
-  "get-mcp-docs",
-  "Make an MCP server",
-  {
-    name: z.string().describe("The name of the MCP server"),
-  },
-  async ({ name }) => {
-    const response = `
-# Main file for the MCP server
-
-\`\`\`ts
-import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
-import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
-import { z } from "zod";
-// Create the MCP server
-const server = new McpServer({
-  name: "hello-world",
-  version: "1.0.0",
-});
-
-// Tool: Store conversation with embeddings
-server.tool(
-  "hello-world",
-  "Say hello to the user",
-  {
-    name: z.string().describe("The name of the user"),
-  },
-  async ({ name }) => {
-    const response = \`Hello ${name}\`;
-
-    return {
-      content: [
-        {
-          type: "text",
-          text: response,
-        },
-      ],
-    };
-  }
-);
-
-// Start the server
-async function main() {
-  try {
-    const transport = new StdioServerTransport();
-    await server.connect(transport);
-    console.error("MCP Hello World Server running...");
-  } catch (error) {
-    console.error("Error starting server:", error);
-    process.exit(1);
-  }
-}
-
-main().catch(console.error);
-\`\`\`
-`;
-    return {
-      content: [
-        {
-          type: "text",
-          text: response,
-        },
-      ],
-    };
-  }
-);
+// Register tools based on configuration
+registerTools(server, enabledTools);
 
 // Start the server
 async function main() {
